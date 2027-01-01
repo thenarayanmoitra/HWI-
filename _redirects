@@ -1,0 +1,11 @@
+# Netlify reads this file. Each line sends an old or short address to the right page.
+# /kit, /live, /medals, /rankings and /past-results are small forwarding pages of their own.
+/tournaments       /enter   301!
+/tournaments.html  /enter   301!
+
+# Short addresses to share. They open the entry page.
+/form              /enter   302!
+/register          /enter   302!
+
+# The 2026 guidelines are out of date, so their old address opens the Downloads page.
+/assets/downloads/4th-edinburgh-open-guidelines.pdf  /downloads  301!
