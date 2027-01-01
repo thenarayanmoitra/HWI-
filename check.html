@@ -19,11 +19,11 @@
   h1 { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 34px; line-height: 1.05; margin: 0 0 6px; letter-spacing: -0.02em; }
   header p { margin: 0; font-weight: 700; }
   main { padding: 28px 0 60px; }
-  .summary { border-radius: 16px; padding: 22px 24px; margin-bottom: 26px; font-weight: 700; font-size: 20px; }
+  .summary { border-radius: 4px; padding: 22px 24px; margin-bottom: 26px; font-weight: 700; font-size: 20px; }
   .summary.ok { background: #d9ecdf; color: #17442a; }
   .summary.bad { background: #f6d9d6; color: #6b1510; }
   .summary small { display: block; font-weight: 400; font-size: 16.5px; margin-top: 6px; }
-  section { background: #f3f1ec; border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+  section { background: #f3f1ec; border-radius: 4px; padding: 18px 22px; margin-bottom: 14px; }
   h2 { font-size: 19px; margin: 0 0 10px; display: flex; justify-content: space-between; gap: 12px; }
   h2 span { font-weight: 400; color: var(--muted); font-size: 16px; }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -34,7 +34,7 @@
   li.bad::before { content: "✕"; color: var(--bad); }
   li.warn::before { content: "!"; color: var(--warn); }
   li.bad { color: #6b1510; font-weight: 700; }
-  pre { background: var(--ink); color: var(--cream); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+  pre { background: var(--ink); color: var(--cream); border-radius: 4px; padding: 14px 16px; overflow-x: auto; font-size: 15px; line-height: 1.5; }
   pre mark { background: var(--orange); color: #fff; }
   .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .flags img { width: 30px; height: 22.5px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(26,22,18,.12); }
@@ -43,10 +43,10 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Content check</h1><p>Open this page after every change to assets/content.js</p></div></header>
+<header><div class="wrap"><h1>Content check</h1><p>Open this page after every change to the Google Sheet or to assets/content.js</p></div></header>
 <main class="wrap">
   <div id="out"><p>Checking…</p></div>
-  <div class="links"><a href="index.html">Open the home page</a><a href="partnership.html">Partnership page</a><a href="hall-of-fame.html">Hall of Fame page</a></div>
+  <div class="links"><a href="index.html">Open the home page</a><a href="downloads.html">Downloads</a><a href="results.html">Results</a><a href="certificates.html">Certificates</a><a href="watch.html">Watch</a><a href="news.html">News</a><a href="enter.html">Entry page</a><a href="partnership.html">Partnership page</a><a href="hall-of-fame.html">Hall of Fame page</a></div>
 </main>
 
 <script>
@@ -56,6 +56,9 @@
   }, true);
 </script>
 <script src="assets/content.js" onerror="window.__missing = true"></script>
+<script src="assets/data.js"></script>
+<script>try { sessionStorage.clear(); } catch (e) {}  // always look at the newest copy of the sheet</script>
+<script src="assets/site.js"></script>
 <script>
 (function () {
   var out = document.getElementById('out');
@@ -78,7 +81,7 @@
   function warn(s, t) { s.items.push({ c: 'warn', t: t }); warnings++; }
 
   // Checks that need the network (files, flags) run in parallel and report back
-  var pending = [];
+  var pending = [], late = [];
   function fileExists(path) {
     if (!path || /^https?:/i.test(path)) return Promise.resolve(true);
     return fetch(path, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok; }).catch(function () { return false; });
@@ -94,8 +97,8 @@
 
   function render() {
     var html = '';
-    if (problems === 0) html += '<div class="summary ok">✓ Everything looks good.' + (warnings ? '<small>' + warnings + ' note' + (warnings > 1 ? 's' : '') + ' below are worth a look, but nothing is broken.</small>' : '<small>Your changes are safe to publish.</small>') + '</div>';
-    else html += '<div class="summary bad">✕ ' + problems + ' thing' + (problems > 1 ? 's' : '') + ' to fix in assets/content.js<small>Fix the red lines below, save, and reload this page.</small></div>';
+    if (problems === 0) html += '<div class="summary ok">✓ Everything looks good.' + (warnings ? '<small>' + warnings + (warnings > 1 ? ' notes below are' : ' note below is') + ' worth a look, but nothing is broken.</small>' : '<small>Your changes are safe to publish.</small>') + '</div>';
+    else html += '<div class="summary bad">✕ ' + problems + ' thing' + (problems > 1 ? 's' : '') + ' to fix<small>Fix the red lines below and reload this page. Changes in the Google Sheet can take up to five minutes to arrive.</small></div>';
     sections.forEach(function (s) {
       html += '<section><h2>' + s.title + (s.note ? '<span>' + s.note + '</span>' : '') + '</h2><ul>' +
         s.items.map(function (i) { return '<li class="' + i.c + '">' + i.t + '</li>'; }).join('') + '</ul>' + (s.extra || '') + '</section>';
@@ -131,42 +134,153 @@
   // ------------------------------------------------------------ 2. links
   var L = C.links || {};
   var sL = section('Links');
-  [['register', 'Registration form'], ['partnership', 'Partnership form'], ['whatsappGroup', 'WhatsApp group'], ['whatsappChat', 'WhatsApp chat'], ['facebook', 'Facebook'], ['facebookPhotos', 'Facebook photos'], ['youtube', 'YouTube']].forEach(function (k) {
+  [['partnership', 'WhatsApp for dojangs and coaches'], ['whatsappGroup', 'WhatsApp group'], ['whatsappChat', 'WhatsApp for athletes and families'], ['facebook', 'Facebook'], ['facebookPhotos', 'Facebook photos'], ['instagram', 'Instagram'], ['youtube', 'YouTube']].forEach(function (k) {
     var v = L[k[0]];
     if (!v) bad(sL, k[1] + ' link is empty');
-    else if (!/^https?:\/\//i.test(v)) bad(sL, k[1] + ' link should start with https://');
-    else ok(sL, k[1] + ': <a href="' + esc(v) + '" target="_blank" rel="noopener">test it</a>');
+    else if (!/^https:\/\//i.test(v)) bad(sL, k[1] + ' link should start with https://');
+    else ok(sL, k[1] + ' <a href="' + esc(v) + '" target="_blank" rel="noopener">test it</a>');
   });
-  if (!L.email || L.email.indexOf('@') < 0) bad(sL, 'Email address looks wrong'); else ok(sL, 'Email: ' + esc(L.email));
+  [['phone', 'whatsappChat', 'athletes and families'], ['dojangPhone', 'partnership', 'dojangs and coaches']].forEach(function (k) {
+    var digits = String(L[k[0]] || '').replace(/\D/g, '');
+    if (!digits) bad(sL, 'The phone number for ' + k[2] + ' is empty');
+    else if (String(L[k[1]] || '').indexOf(digits) < 0) bad(sL, 'The number shown for ' + k[2] + ' (' + esc(L[k[0]]) + ') does not match its WhatsApp link');
+    else ok(sL, 'Number for ' + k[2] + ' ' + esc(L[k[0]]));
+  });
+  if (!L.email || L.email.indexOf('@') < 0) bad(sL, 'Email address looks wrong'); else ok(sL, 'Email ' + esc(L.email));
 
-  // ------------------------------------------------------------ 3. event
-  var ev = C.event || {};
-  var sE = section('The championship you are promoting', esc(ev.name || ''));
-  if (!ev.name) bad(sE, 'The event has no name'); else ok(sE, 'Name: ' + esc(ev.name));
-  if (ev.status) ok(sE, 'Status badge: “' + esc(ev.status) + '”');
-  if (typeof ev.registrationOpen !== 'boolean') bad(sE, 'registrationOpen must be true or false (no quote marks)');
-  else ok(sE, ev.registrationOpen ? 'Register buttons are ON and open the registration form' : 'Register buttons say “Get notified” and open WhatsApp');
-  if (ev.registerLink && !/^https?:\/\//i.test(ev.registerLink)) bad(sE, 'registerLink should start with https://');
-  if (ev.closes) {
-    var d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(ev.closes) ? ev.closes + 'T23:59:59' : ev.closes);
-    if (isNaN(d)) bad(sE, 'The deadline “' + esc(ev.closes) + '” is not a date. Write it like "2026-11-15".');
-    else if (d < new Date()) warn(sE, 'The deadline ' + esc(ev.closes) + ' has passed, so the site says “Entries closed”.');
-    else ok(sE, 'Countdown is on, ending ' + d.toDateString());
-  } else ok(sE, 'No countdown (no deadline set)');
-  if (ev.poster) checkFile(sE, ev.poster, 'Poster'); else warn(sE, 'No poster yet. The Download poster button shows “Coming soon”.');
-  if (ev.guidelines) checkFile(sE, ev.guidelines, 'Guidelines'); else warn(sE, 'No guidelines yet. The Download guidelines button shows “Coming soon”.');
-  if (!Array.isArray(ev.details)) bad(sE, 'details must be a list like [ ["When", "Late 2026"], … ]');
+  // ------------------------------------------------------------ 3. the Google Sheet
+  var W = window.HWISite, D = window.HWIData, SHEET = window.HWI_SHEET || {};
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function day(v) { var iso = W.toDay(v); return iso ? new Date(iso + 'T00:00:00Z') : null; }
+  function words(d) { return DAYS[d.getUTCDay()] + ' ' + W.fullDate(d.toISOString().slice(0, 10)); }
+  var PRIVATE = /birth|\bdob\b|e-?mail|phone|mobile|whats ?app|address|passport|parent|guardian/i;
+  var got = {}, sT = section('The Google Sheet');
+  Object.keys(D.tabs).forEach(function (t) {
+    pending.push(D.fresh(t).then(function (rows) {
+      got[t] = rows;
+      var miss = (D.tabs[t].also || []).filter(function (c) { return rows.head.indexOf(c) < 0; });
+      if (miss.length) bad(sT, 'The <b>' + t + '</b> tab has no column called ' + miss.map(esc).join(' or '));
+      else ok(sT, '<b>' + t + '</b> · ' + rows.length + (rows.length === 1 ? ' row' : ' rows') + (SHEET[t] ? ' from the Google Sheet' : ' from the copy on this website'));
+      // Anyone can open a published tab, so nothing private may be in it
+      if (t !== 'settings') {
+        rows.head.filter(function (h) { return PRIVATE.test(h); }).forEach(function (h) { bad(sT, 'The <b>' + t + '</b> tab has a column called “' + esc(h) + '”. Anyone can read a published sheet. Take private details out now.'); });
+        rows.forEach(function (r, i) { Object.keys(r).forEach(function (k) {
+          var v = r[k];
+          if (/[^\s@/]+@[^\s@/]+\.[a-z]{2,}/i.test(v)) bad(sT, 'The <b>' + t + '</b> tab, row ' + (i + 2) + ', has an email address in “' + esc(k) + '”. Anyone can read it. Take it out.');
+          else if (!/url|link/.test(k) && /\+?\d[\d ()-]{8,}\d/.test(v) && !/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(v)) bad(sT, 'The <b>' + t + '</b> tab, row ' + (i + 2) + ', has what looks like a phone number in “' + esc(k) + '”. Anyone can read it. Take it out.');
+        }); });
+      }
+    }, function (e) { bad(sT, esc(e.message) + '. Visitors see a short message in its place.'); }));
+  });
+  var unlinked = Object.keys(D.tabs).filter(function (t) { return !SHEET[t]; });
+  if (unlinked.length === Object.keys(D.tabs).length) warn(sT, 'No tab is connected to Google yet. The website is using its own copy in assets/data. README.md explains how to connect the sheet.');
+  else if (unlinked.length) warn(sT, 'Not connected to Google yet: ' + unlinked.join(', '));
 
-  // ------------------------------------------------------------ 4. numbers, calendar
-  var sS = section('Numbers and calendar');
+  function linkOk(v) { return !v || !!W.safeUrl(v); }
+  function setting(k) { var r = list(got.settings).filter(function (x) { return x.key.toLowerCase().trim() === k; })[0]; return r ? r.value : ''; }
+  // These run once every tab has arrived
+  function checkSheet() {
+    if (!got.settings || !got.championships) return;
+    var ev = W.event(), phase = setting('phase').toLowerCase(), form = setting('entry_form_url');
+    var s = section('The switch', esc(ev.name || ''));
+    if (['quiet', 'open', 'closed', 'live', 'results'].indexOf(phase) < 0) bad(s, 'phase is “' + esc(phase) + '”. It must be quiet, open, closed, live or results. Until it is fixed the website acts as if it says quiet.');
+    else ok(s, 'phase is <b>' + phase + '</b>. ' + { quiet: 'The website shows the opening date and the team size form.', open: 'People can enter.', closed: 'The website says entries are closed and judging is in progress.', live: 'The Live now button is showing.', results: 'The website says results are out.' }[phase]);
+    var nm = setting('current_championship'), row = got.championships.filter(function (c) { return c.id === nm || W.plain(c.name).replace(/ 20\d\d$/, '') === W.plain(nm).replace(/ 20\d\d$/, ''); })[0];
+    if (!row) bad(s, 'current_championship is “' + esc(nm) + '”, and no championship has that name. Copy a name from the championships tab.');
+    if (form.indexOf('heDtq8czy6ZpUTfZ8') > -1) bad(s, 'entry_form_url is the old 2026 form. The website refuses to show it. Paste the new link, or leave it empty.');
+    else if (!form) (phase === 'open' ? bad : ok)(s, phase === 'open' ? 'Entries are open but entry_form_url is empty, so the entry page says the form is coming soon. Paste the new form link.' : 'The entry form link is still empty');
+    else if (!/^https:\/\//i.test(form)) bad(s, 'entry_form_url should start with https://');
+    else if (!/^https:\/\/docs\.google\.com\/forms\/.+\/viewform/i.test(form)) warn(s, 'The entry form works, but it opens from a button. To show it inside the page, use the long link that starts with https://docs.google.com/forms and ends with /viewform.');
+    else ok(s, 'The entry form link is filled in');
+    if (row) [['entries_open', 'Entries open'], ['entries_close', 'Last day to enter'], ['results_date', 'Results']].forEach(function (k) {
+      var a = W.toDay(setting(k[0])), b = W.toDay(row[k[0]]);
+      if (setting(k[0]) && !a) bad(s, k[0] + ' in settings is “' + esc(setting(k[0])) + '”, which is not a date. Write it like 21 March 2027.');
+      else if (a && b && a !== b) bad(s, k[1] + ' is ' + esc(W.fullDate(a)) + ' in settings and ' + esc(W.fullDate(b)) + ' in championships. Make them the same.');
+    });
+    var opens = day(ev.entriesOpen), last = day(ev.lastDay);
+    if (phase === 'open' && opens && Date.now() < opens) warn(s, 'Entries are on before the opening day, ' + words(opens) + '. Is that right?');
+    if (phase === 'open' && last && Date.now() > last.getTime() + 90000000) warn(s, 'The last day to enter has passed, so the website already says “Entries closed”. Change phase to closed.');
+    if (phase === 'live' && !ytId(setting('live_youtube_url'))) bad(s, 'phase is live but live_youtube_url is not a YouTube link');
+    ['shipping_form_url', 'nomination_form_url', 'whatsapp_group_url'].forEach(function (k) { var v = setting(k); if (v && !/^https:\/\//i.test(v)) bad(s, k + ' should start with https://'); });
+    [['whatsapp_public', 'phone', 'athletes and families'], ['whatsapp_coaches', 'dojangPhone', 'dojangs and coaches']].forEach(function (k) {
+      var a = setting(k[0]).replace(/\D/g, ''), b = String(L[k[1]] || '').replace(/\D/g, '');
+      if (a && a !== b) warn(s, 'The number for ' + k[2] + ' is different in the sheet and in content.js. Buttons use the sheet. A few sentences on the website still show the old number.');
+    });
+
+    var ids = got.championships.map(function (c) { return c.id; }), s2 = section('Championships');
+    got.championships.forEach(function (c, i) {
+      var name = '<b>' + esc(c.name) + '</b>';
+      if (ids.indexOf(c.id) !== i) bad(s2, 'Two championships have the id “' + esc(c.id) + '”');
+      if (['next', 'finished'].indexOf(c.status.toLowerCase()) < 0) bad(s2, name + ': status must be next or finished');
+      var ds = ['entries_open', 'entries_close', 'results_date'].map(function (k) { var d = day(c[k]); if (c[k] && !d) bad(s2, name + ': ' + k + ' “' + esc(c[k]) + '” is not a date. Write it like 21 March 2027.'); return d; });
+      if (c.status.toLowerCase() !== 'next') return;
+      if (!ds[0] || !ds[1] || !ds[2]) { bad(s2, name + ' needs all three dates'); return; }
+      if (ds[0] >= ds[1]) bad(s2, name + ': the last day to enter must come after the opening day');
+      if (ds[1] >= ds[2]) bad(s2, name + ': results day must come after the last day to enter');
+      ok(s2, name + '<br>Entries open ' + words(ds[0]) + '<br>Last day to enter ' + words(ds[1]) + '<br>Results ' + words(ds[2]));
+    });
+    list(C.championships).forEach(function (c) {
+      var r = got.championships.filter(function (x) { return x.id === c.id; })[0];
+      if (!r) { warn(s2, esc(c.name) + ' is in content.js but not in the sheet, so the website does not show it'); return; }
+      if ([[r.entries_open, c.entriesOpen], [r.entries_close, c.lastDay], [r.results_date, c.results]].some(function (x) { return W.toDay(x[0]) !== x[1]; })) warn(s2, 'The dates of the ' + esc(c.name) + ' in content.js are old. The website shows the sheet, but please bring content.js up to date.');
+    });
+    function known(s, id, where) { if (id && ids.indexOf(id) < 0) bad(s, where + ': there is no championship with the id “' + esc(id) + '”'); }
+
+    var s3 = section('Downloads'), DOC = ['poster', 'poster for printing', 'brochure and guidelines', 'brochure', 'guidelines', 'group chart', 'finalist chart', 'results'], live = 0;
+    list(got.downloads).forEach(function (r) {
+      var where = esc(r.document) + ' for ' + esc(r.championship_id);
+      known(s3, r.championship_id, where);
+      if (DOC.indexOf(r.document.toLowerCase().trim()) < 0) bad(s3, 'The document “' + esc(r.document) + '” is not one the website knows. Use ' + DOC.join(', ') + '.');
+      if (!linkOk(r.file_url)) bad(s3, where + ': the link is not right');
+      if (W.yes(r.published) && !r.file_url) bad(s3, where + ' is published but has no link, so it still says “Coming soon”');
+      if (!W.yes(r.published) || !r.file_url) return;
+      live++;
+      if (/\/folders\//.test(r.file_url)) bad(s3, where + ' is a link to a folder. Use the link to the file.');
+      var ch = W.byId(r.championship_id);
+      if (/4th-edinburgh/i.test(r.file_url) && r.championship_id !== 'eo4') bad(s3, where + ' is a 2026 file from the 4th Edinburgh Open. Use the new one, or change published to no.');
+      if (!/^https?:/i.test(r.file_url)) late.push(fileExists(r.file_url).then(function (y) { if (!y) bad(s3, where + ': the file “' + esc(r.file_url) + '” is not on the website'); }));
+    });
+    ok(s3, live + (live === 1 ? ' file is' : ' files are') + ' published. For the next championships, the others say “Coming soon” or are listed under “Still to come”.');
+
+    var s4 = section('Results and awards');
+    list(got.results).forEach(function (r) {
+      var where = esc(r.dojang); known(s4, r.championship_id, where);
+      if (!/^\d+$/.test(r.medals)) bad(s4, where + ': medals must be a plain number');
+      var split = ['gold', 'silver', 'bronze'].map(function (k) { return r[k] || ''; });
+      if (split.join('') && split.some(function (v) { return !/^\d+$/.test(v); })) bad(s4, where + ': fill in gold, silver and bronze together, as plain numbers. Write 0 for none.');
+      else if (split.join('') && Number(split[0]) + Number(split[1]) + Number(split[2]) !== Number(r.medals)) bad(s4, where + ': gold, silver and bronze do not add up to ' + esc(r.medals) + ' medals');
+      if (r.athletes && !/^\d+$/.test(r.athletes)) bad(s4, where + ': athletes must be a plain number');
+      if (!W.countryCode(r.country)) warn(s4, where + ': no flag found for the country “' + esc(r.country) + '”');
+    });
+    list(got.awards).forEach(function (r) { known(s4, r.championship_id, esc(r.award)); if (r.country && !W.countryCode(r.country)) warn(s4, esc(r.team) + ': no flag found for the country “' + esc(r.country) + '”'); });
+    ok(s4, list(got.results).length + ' rows of medal totals and ' + list(got.awards).length + ' team awards');
+
+    var s5 = section('Broadcasts and news');
+    list(got.broadcasts).forEach(function (r) { if (!ytId(r.youtube_url)) bad(s5, esc(r.title) + ': this does not look like a YouTube link'); known(s5, r.championship_id, esc(r.title)); });
+    list(got.news).forEach(function (r) { if (r.date && !W.toDay(r.date)) bad(s5, 'News “' + esc(r.title) + '”: “' + esc(r.date) + '” is not a date'); if (!linkOk(r.link)) bad(s5, 'News “' + esc(r.title) + '”: the link is not right'); });
+    if (list(got.news).filter(function (r) { return W.yes(r.pinned); }).length > 1) warn(s5, 'More than one news item is pinned. Only the newest is shown at the top.');
+    ok(s5, list(got.broadcasts).length + ' videos and ' + list(got.news).length + ' news items');
+
+    var s6 = section('Certificates'), seen = {}, certs = list(got.certificates);
+    certs.forEach(function (r) { var c = r.code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (seen[c]) bad(s6, 'The code ' + esc(r.code) + ' is used twice'); seen[c] = true; known(s6, r.championship_id, esc(r.code)); if (!linkOk(r.file_url)) bad(s6, esc(r.code) + ': the link is not right'); });
+    list(got.teams).forEach(function (r) { known(s6, r.championship_id, esc(r.dojang)); ['folder_url', 'zip_url', 'coach_certificate_url', 'trophy_certificate_url'].forEach(function (k) { if (String(r[k] || '').split(/[\s,;]+/).some(function (u) { return !linkOk(u); })) bad(s6, esc(r.dojang) + ': ' + k + ' is not right'); });
+      if (!r.country) warn(s6, esc(r.dojang) + ': add the country, so coaches can find it by country too');
+      else if (!W.countryCode(r.country)) warn(s6, esc(r.dojang) + ': no flag found for the country “' + esc(r.country) + '”'); });
+    var named = certs.filter(function (r) { return r.name; }).length;
+    if (named) warn(s6, named + ' certificates show a name. Anyone who opens the published tab can read all of them, so check that you have permission, above all for children.');
+    ok(s6, certs.length ? certs.length + ' certificates can be checked by code' : 'No certificates yet. The page asks people to message you.');
+    var ready = list(got.teams).filter(function (r) { return r.folder_url || r.zip_url || r.coach_certificate_url || r.trophy_certificate_url; }); ok(s6, ready.length + ' of ' + list(got.teams).length + ' teams can download certificates');
+  }
+
+  // ------------------------------------------------------------ 4. numbers
+  var sS = section('Numbers');
   var stats = list(C.stats);
   if (!stats.length) bad(sS, 'The numbers list is empty');
   stats.forEach(function (st, i) {
-    if (typeof st.number !== 'number') bad(sS, 'Number ' + (i + 1) + ' (“' + esc(st.label) + '”) must be a plain number without quote marks, like 2000');
+    if (!st.label) bad(sS, 'Number ' + (i + 1) + ' has no label');
+    if (!st.text && typeof st.number !== 'number') bad(sS, 'Number ' + (i + 1) + ' (“' + esc(st.label) + '”) must be a plain number without quote marks, like 2000');
   });
-  if (stats.length) ok(sS, stats.map(function (st) { return esc(st.number) + esc(st.after || ''); }).join(' · '));
-  list(C.calendar).forEach(function (c, i) { if (!c.name) bad(sS, 'Calendar item ' + (i + 1) + ' has no name'); });
-  ok(sS, list(C.calendar).length + ' championships in the calendar');
+  if (stats.length) ok(sS, stats.map(function (st) { return st.text ? esc(st.text) : esc(st.number) + esc(st.after || ''); }).join(' · '));
 
   // ------------------------------------------------------------ 5. flags
   var sF = section('Flags');
@@ -181,32 +295,7 @@
     else ok(sF, good.length + ' flags, all found');
   }));
 
-  // ------------------------------------------------------------ 6. results
-  var R = C.results || {};
-  var sR = section('Team standings', esc(R.championship || ''));
-  var teams = list(R.teams);
-  if (!teams.length) warn(sR, 'No teams listed, so the standings section is hidden');
-  teams.forEach(function (t, i) {
-    var where = 'Team ' + (i + 1) + (t.dojang ? ' (' + esc(t.dojang) + ')' : '');
-    if (!t.dojang) bad(sR, where + ' has no dojang name');
-    if (!validCode(t.country)) bad(sR, where + ': country should be a two-letter code, like "au"');
-    if (typeof t.medals !== 'number') bad(sR, where + ': medals must be a plain number');
-    if (typeof t.athletes !== 'number') bad(sR, where + ': athletes must be a plain number');
-    if (i > 0 && typeof t.medals === 'number' && typeof teams[i - 1].medals === 'number' && t.medals > teams[i - 1].medals) warn(sR, where + ' has more medals than the team above it. Is the order right?');
-  });
-  if (teams.length) ok(sR, teams.length + ' teams. Top three: ' + teams.slice(0, 3).map(function (t) { return esc(t.dojang); }).join(', '));
-
-  // ------------------------------------------------------------ 7. videos
-  var sV = section('Videos');
-  var vids = list(C.videos);
-  vids.forEach(function (v, i) {
-    var where = 'Video ' + (i + 1) + (v.title ? ' (' + esc(v.title) + ')' : '');
-    if (!v.link) warn(sV, where + ': no link yet, shown as “Coming soon”');
-    else if (!ytId(v.link)) bad(sV, where + ': this doesn’t look like a YouTube link');
-  });
-  ok(sV, vids.filter(function (v) { return ytId(v.link); }).length + ' videos ready to play');
-
-  // ------------------------------------------------------------ 8. people + photos
+  // ------------------------------------------------------------ 6. people + photos
   var sP = section('Testimonials, photos and people');
   list(C.testimonials).forEach(function (t, i) {
     if (!t.quote || !t.name) bad(sP, 'Testimonial ' + (i + 1) + ' needs both a quote and a name');
@@ -223,7 +312,7 @@
   list(C.winningTeams).forEach(function (t) { checkFile(sP, t.photo, 'Team photo: ' + esc(t.name)); });
 
   render();
-  Promise.all(pending).then(function () {
+  Promise.all(pending.concat(W.core)).then(function () { checkSheet(); return Promise.all(late); }).then(function () {
     // keep the list short: collapse all the “found” lines per section into one
     sections.forEach(function (s) {
       var found = s.items.filter(function (i) { return i.c === 'ok' && / found$/.test(i.t); });
